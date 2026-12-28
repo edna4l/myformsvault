@@ -8,27 +8,39 @@ const globalForPrisma = globalThis as unknown as {
   prismaPool?: Pool;
 };
 
+function createConfiguredPrisma(connectionString: string): PrismaClient {
+  const pool =
+    globalForPrisma.prismaPool ??
+    new Pool({
+      connectionString,
+      max: 1,
+      ssl: {
+        rejectUnauthorized: false,
+      },
+    });
+
+  const adapter = new PrismaPg(pool);
+  const client = globalForPrisma.prisma ?? new PrismaClient({ adapter });
+
+  if (process.env.NODE_ENV !== "production") {
+    globalForPrisma.prisma = client;
+    globalForPrisma.prismaPool = pool;
+  }
+
+  return client;
+}
+
 const connectionString = process.env.DATABASE_URL;
 
-if (!connectionString) {
-  throw new Error("Missing DATABASE_URL for Prisma runtime.");
-}
-
-const pool =
-  globalForPrisma.prismaPool ??
-  new Pool({
-    connectionString,
-    max: 1,
-    ssl: {
-      rejectUnauthorized: false,
-    },
-  });
-
-const adapter = new PrismaPg(pool);
-
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-  globalForPrisma.prismaPool = pool;
-}
+// Next.js imports server modules during build, even for dynamic routes. The
+// standalone public demo must build without a private database credential.
+// With no connection string, never create a Pool or client: any actual Prisma
+// operation still fails explicitly instead of silently returning mock records.
+export const prisma = connectionString
+  ? createConfiguredPrisma(connectionString)
+  : new Proxy({} as PrismaClient, {
+      get(_target, property) {
+        if (property === "then" || typeof property === "symbol") return undefined;
+        throw new Error("Missing DATABASE_URL for Prisma runtime.");
+      },
+    });
