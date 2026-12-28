@@ -109,7 +109,7 @@ const templateCards: ReadonlyArray<{
     label: "School packet",
     title: "School Enrollment Packet",
     details: "Student basics, pickup permissions, medical details, and emergency contacts grouped into one reusable enrollment flow.",
-    href: "/dashboard/forms/new?template=school-enrollment-packet",
+    href: "/demo?view=preview&template=school-enrollment-packet",
     cta: "Use school template",
     tone: "blue",
   },
@@ -118,7 +118,7 @@ const templateCards: ReadonlyArray<{
     label: "Clinic intake",
     title: "Pediatric Medical Intake",
     details: "Care teams can start with a clean medical, insurance, and emergency bundle instead of rebuilding those sections every time.",
-    href: "/dashboard/forms/new?template=pediatric-medical-intake",
+    href: "/demo?view=preview&template=pediatric-medical-intake",
     cta: "Open medical template",
     tone: "rose",
   },
@@ -127,7 +127,7 @@ const templateCards: ReadonlyArray<{
     label: "Family profile",
     title: "Family Care Binder",
     details: "Bundle school, medical, insurance, and household preference sections into a shareable family snapshot.",
-    href: "/dashboard/forms/new?template=family-care-binder",
+    href: "/demo?view=preview&template=family-care-binder",
     cta: "Start family binder",
     tone: "violet",
   },
@@ -136,7 +136,7 @@ const templateCards: ReadonlyArray<{
     label: "Lead capture",
     title: "Partnership Pipeline",
     details: "Use the existing intake model for demos, service requests, or any first-touch workflow that needs structured triage.",
-    href: "/dashboard/forms/new?template=partnership-pipeline",
+    href: "/demo?view=preview&template=partnership-pipeline",
     cta: "Launch intake template",
     tone: "amber",
   },
@@ -145,7 +145,7 @@ const templateCards: ReadonlyArray<{
     label: "Outside form",
     title: "Import Studio",
     details: "Use copied text, webpages, uploads, and scans to build a draft from the form that showed up outside your system.",
-    href: "/dashboard/import?method=file",
+    href: "/demo?view=import",
     cta: "Open import studio",
     tone: "teal",
   },
@@ -154,7 +154,7 @@ const templateCards: ReadonlyArray<{
     label: "Saved records",
     title: "Household Vault",
     details: "Keep reusable details ready for each person before you send another public form or start another import.",
-    href: "/dashboard/vault",
+    href: "/demo?view=vault",
     cta: "Go to family vault",
     tone: "indigo",
   },
@@ -235,7 +235,7 @@ const stories = [
     name: "Family coordinators",
     badge: "Vault + autofill",
     stats: ["Less repeated entry", "Cleaner annual forms"],
-    cta: { href: "/dashboard/vault", label: "See the family vault" },
+    cta: { href: "/demo?view=vault", label: "See the family vault" },
   },
   {
     quote:
@@ -244,7 +244,7 @@ const stories = [
     name: "Operations teams",
     badge: "OCR import",
     stats: ["Built-in scan handling", "Faster draft creation"],
-    cta: { href: "/dashboard/import?method=file", label: "Preview import studio" },
+    cta: { href: "/demo?view=import", label: "Preview import studio" },
   },
   {
     quote:
@@ -253,7 +253,7 @@ const stories = [
     name: "Program managers",
     badge: "Reusable sections",
     stats: ["Template + custom blend", "Less rebuilding from zero"],
-    cta: { href: "/dashboard/templates", label: "Browse templates" },
+    cta: { href: "/demo?view=templates", label: "Browse templates" },
   },
   {
     quote:
@@ -262,7 +262,7 @@ const stories = [
     name: "Community teams",
     badge: "Household-aware",
     stats: ["Better person selection", "Cleaner autofill flow"],
-    cta: { href: "/f/partnership-pipeline", label: "View a public form" },
+    cta: { href: "/demo?view=preview&template=partnership-pipeline", label: "Try a sample form" },
   },
 ];
 
@@ -273,8 +273,8 @@ const pricingTiers = [
     monthly: "Free",
     annual: "Free",
     accent: "slate",
-    cta: "Open dashboard",
-    href: "/dashboard",
+    cta: "Try public demo",
+    href: "/demo",
     features: [
       "Template starting points",
       "Lead capture and public forms",
@@ -367,7 +367,7 @@ const faqs = [
   {
     question: "Is MyFormsVault available to use right now?",
     answer:
-      "Yes. The dashboard, templates, vault, and import studio are all live. You can create an account and start building workflows today.",
+      "The public demo is available without signing in. Use it to explore sample templates, household profiles, autofill and form mapping. Sign in to your authorized workspace for real records and uploads, or request access.",
   },
 ];
 
@@ -543,12 +543,12 @@ export default function HomeMarketing({
           </nav>
 
           <div className="marketing-header-actions">
-            <Link href="/dashboard" className="marketing-button marketing-button-ghost">
-              Open app
+            <Link href="/dashboard" prefetch={false} className="marketing-button marketing-button-ghost">
+              Sign in
             </Link>
-            <a href="#launch-request" className="marketing-button marketing-button-primary">
-              Get started
-            </a>
+            <Link href="/demo" className="marketing-button marketing-button-primary">
+              Try demo
+            </Link>
             <button
               type="button"
               className="marketing-menu-toggle"
@@ -575,10 +575,16 @@ export default function HomeMarketing({
                 {item.label}
               </a>
             ))}
-            <Link href="/dashboard/templates" className="marketing-mobile-link" onClick={() => setMobileOpen(false)}>
+            <Link href="/demo" className="marketing-mobile-link" onClick={() => setMobileOpen(false)}>
+              Try demo (no login)
+            </Link>
+            <Link href="/dashboard" prefetch={false} className="marketing-mobile-link" onClick={() => setMobileOpen(false)}>
+              Sign in
+            </Link>
+            <Link href="/demo?view=templates" className="marketing-mobile-link" onClick={() => setMobileOpen(false)}>
               Template library
             </Link>
-            <Link href="/dashboard/import" className="marketing-mobile-link" onClick={() => setMobileOpen(false)}>
+            <Link href="/demo?view=import" className="marketing-mobile-link" onClick={() => setMobileOpen(false)}>
               Import studio
             </Link>
           </div>
@@ -607,7 +613,7 @@ export default function HomeMarketing({
 
             {submitted ? (
               <div className="marketing-notice marketing-notice-success">
-                You're on the list. You can keep exploring or open the dashboard right away.
+                You&apos;re on the list. You can explore the public demo right away.
               </div>
             ) : null}
 
@@ -617,6 +623,13 @@ export default function HomeMarketing({
                 correctly.
               </div>
             ) : null}
+
+            <div className="marketing-form-actions" style={{ marginTop: "1.35rem" }}>
+              <Link href="/demo" className="marketing-button marketing-button-primary">
+                Try the demo — no login required
+                <MarketingIcon icon="arrow-right" className="marketing-inline-icon" />
+              </Link>
+            </div>
 
             <form action={captureLeadAction} className="marketing-hero-form">
               <input type="hidden" name="company" value="" />
@@ -631,7 +644,7 @@ export default function HomeMarketing({
                 <input name="email" type="email" placeholder="Enter your work email" required />
               </label>
               <button type="submit" className="marketing-button marketing-button-emerald">
-                Start preview
+                Request access
                 <MarketingIcon icon="arrow-right" className="marketing-inline-icon" />
               </button>
             </form>
@@ -647,7 +660,7 @@ export default function HomeMarketing({
               </span>
               <span>
                 <MarketingIcon icon="check" className="marketing-proof-icon" />
-                Direct links to your live dashboard
+                Public demo with fictional data
               </span>
             </div>
 
@@ -771,8 +784,8 @@ export default function HomeMarketing({
             <span className="marketing-section-label">Templates</span>
             <h2>Start from a real workflow, then keep shaping it.</h2>
             <p>
-              Browse by category or start from any workflow — each template routes directly into the
-              live app where you can edit, import, and publish.
+              Browse by category and try sample templates in the public demo. Sign in to the private
+              workspace to edit, import, and publish real forms.
             </p>
           </div>
 
@@ -1050,8 +1063,8 @@ export default function HomeMarketing({
             <span className="marketing-section-label">FAQ</span>
             <h2>Frequently asked questions</h2>
             <p>
-              Everything here is in the product today. If something isn't answered below, use the
-              form at the bottom and we'll follow up directly.
+              Everything here is in the product today. If something isn&apos;t answered below, use the
+              form at the bottom and we&apos;ll follow up directly.
             </p>
           </div>
 
@@ -1089,7 +1102,7 @@ export default function HomeMarketing({
             </span>
             <h2>Ready to simplify your recurring paperwork?</h2>
             <p>
-              Tell us what you're organizing and we'll follow up with early access. School packets,
+              Tell us what you&apos;re organizing and we&apos;ll follow up with early access. School packets,
               clinic intake, and household forms are all supported today.
             </p>
             <div className="marketing-proof-row marketing-proof-row-light">
@@ -1147,8 +1160,8 @@ export default function HomeMarketing({
                 <button type="submit" className="marketing-button marketing-button-emerald">
                   Request early access
                 </button>
-                <Link href="/dashboard" className="marketing-button marketing-button-ghost-light">
-                  Open dashboard
+                <Link href="/demo" className="marketing-button marketing-button-ghost-light">
+                  Try public demo
                 </Link>
               </div>
             </form>
@@ -1177,10 +1190,11 @@ export default function HomeMarketing({
           <div className="marketing-footer-links">
             <div>
               <h3>Product</h3>
-              <Link href="/dashboard">Dashboard</Link>
-              <Link href="/dashboard/templates">Templates</Link>
-              <Link href="/dashboard/import">Import studio</Link>
-              <Link href="/dashboard/vault">Family vault</Link>
+              <Link href="/demo">Public demo</Link>
+              <Link href="/dashboard" prefetch={false}>Sign in</Link>
+              <Link href="/demo?view=templates">Templates</Link>
+              <Link href="/demo?view=import">Import studio</Link>
+              <Link href="/demo?view=vault">Family vault</Link>
             </div>
             <div>
               <h3>Preview</h3>
