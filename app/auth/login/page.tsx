@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { LoginForm } from "./login-form";
@@ -16,7 +17,7 @@ export default function LoginPage() {
             </span>
           </div>
 
-          <span className="eyebrow">Admin access</span>
+          <span className="eyebrow">Private workspace</span>
           <h1
             style={{
               fontSize: "clamp(1.6rem, 4vw, 2.2rem)",
@@ -31,6 +32,13 @@ export default function LoginPage() {
           <Suspense>
             <LoginForm />
           </Suspense>
+          <p style={{ marginTop: "1.25rem", lineHeight: 1.5, color: "var(--ink-700)" }}>
+            Just exploring? No account is needed for the public demo.
+          </p>
+          <div className="button-row" style={{ marginTop: ".75rem", flexWrap: "wrap" }}>
+            <Link href="/demo" className="button button-secondary">Try public demo</Link>
+            <Link href="/" className="button button-ghost">Home</Link>
+          </div>
         </div>
       </div>
     </main>
