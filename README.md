@@ -92,6 +92,13 @@ The existing private workspace remains available at `/dashboard` through its
 existing authentication flow. Sign-in is not a self-service account registration
 feature.
 
+A credential-free Preview deployment can build and run the demo without
+`DATABASE_URL`; database operations still fail explicitly if attempted, and
+private dashboard/developer routes fail closed when their DB/auth configuration
+is missing. The login page shows an unavailable-workspace notice in that
+environment. Use a separate authorized test database for full private-workspace
+testing. Do not copy production database credentials into the guest preview.
+
 Run `npm run test:demo` for fixture, selection, autofill, draft, and isolation checks.
 Before deployment, verify the homepage and demo navigation in a signed-out
 browser, including mobile; confirm the dashboard and developer routes still

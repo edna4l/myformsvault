@@ -103,3 +103,30 @@ test("marketing and login offer guest exploration and an explicit private sign-i
   assert.doesNotMatch(home, /href[:=]\s*"\/dashboard\//);
   assert.match(login, /href="\/demo"/);
 });
+
+test("missing private configuration fails closed but does not interrupt the exact demo route", () => {
+  const proxy = read("proxy.ts");
+  assert.ok(proxy.indexOf('pathname === "/demo"') < proxy.indexOf("!isWorkspaceConfigured()"));
+  assert.match(proxy, /if \(isProtected && !isWorkspaceConfigured\(\)\)/);
+  assert.match(proxy, /status: 503/);
+  assert.match(proxy, /login\.pathname = "\/auth\/login"/);
+  const login = read("app/auth/login/page.tsx");
+  assert.match(login, /workspaceAvailable \? \(/);
+  assert.match(login, /private workspace is not configured/);
+});
+
+test("database module imports without a connection string but rejects actual data access", async () => {
+  // Exercise the real module's no-credential behavior with inert dependencies:
+  // no pool or client constructor is allowed to run.
+  const moduleSource = read("lib/prisma.ts")
+    .replace(/import \{ PrismaPg \}[^;]+;/, "class PrismaPg { constructor(_pool: unknown) { throw Error('unexpected adapter'); } }")
+    .replace(/import \{ Pool \}[^;]+;/, "class Pool { constructor(_options: unknown) { throw Error('unexpected pool'); } }")
+    .replace(/import \{ PrismaClient \}[^;]+;/, "class PrismaClient { constructor(_options: unknown) { throw Error('unexpected client'); } }")
+    .replace("process.env.DATABASE_URL", "undefined");
+  const js = ts.transpileModule(moduleSource, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+  const imported = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
+  assert.throws(() => imported.prisma.familyMember, /Missing DATABASE_URL/);
+  assert.throws(() => imported.prisma.$queryRaw, /Missing DATABASE_URL/);
+});

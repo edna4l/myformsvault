@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { isWorkspaceConfigured } from "@/lib/workspace-availability";
 import { LoginForm } from "./login-form";
 
+export const dynamic = "force-dynamic";
+
 export default function LoginPage() {
+  const workspaceAvailable = isWorkspaceConfigured();
   return (
     <main className="app-shell">
       <div style={{ maxWidth: 440, margin: "4rem auto" }}>
@@ -29,9 +33,15 @@ export default function LoginPage() {
             Sign in to your account
           </h1>
 
-          <Suspense>
-            <LoginForm />
-          </Suspense>
+          {workspaceAvailable ? (
+            <Suspense>
+              <LoginForm />
+            </Suspense>
+          ) : (
+            <div className="notice warning">
+              The private workspace is not configured in this environment. You can still explore the public demo.
+            </div>
+          )}
           <p style={{ marginTop: "1.25rem", lineHeight: 1.5, color: "var(--ink-700)" }}>
             Just exploring? No account is needed for the public demo.
           </p>
